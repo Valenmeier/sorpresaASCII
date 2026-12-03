@@ -1,0 +1,512 @@
+
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sorpresa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=JetBrains+Mono:wght@700&display=swap">
+  <style>
+    :root {
+      --bg: #120e1c;
+      --stage: #181226;
+      --line: #2f2547;
+      --fg: #f3edff;
+
+      --box: #8f7bff;
+      --box-dark: #5b45d6;
+      --box-light: #b3a4ff;
+      --inside: #1b1230;
+      --ribbon: #ff6f91;
+      --ribbon-dark: #d94870;
+
+      --petal: #ff7fae;
+      --petal-in: #ffc4d8;
+      --core: #ffc857;
+      --leaf: #5fe3a1;
+      --spark: #ffe49a;
+
+      --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-display);
+      padding-block: 28px 40px;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+    }
+
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 52 / 64;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background:
+        radial-gradient(ellipse at 50% 36%, rgba(255, 127, 174, 0.16), transparent 62%),
+        var(--stage);
+      overflow: hidden;
+    }
+
+    .layer,
+    canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: block;
+    }
+
+    .layer {
+      width: 100%;
+      height: 100%;
+    }
+
+    canvas {
+      touch-action: pan-y;
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn {
+      font: 800 1.05rem/1 var(--font-display);
+      letter-spacing: -0.01em;
+      color: #22112c;
+      background: var(--ribbon);
+      border: 0;
+      border-radius: 999px;
+      padding: 15px 28px;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--spark);
+      outline-offset: 3px;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+      transform: none;
+      filter: none;
+    }
+
+    .mensaje {
+      margin: 0;
+      text-align: center;
+      font-size: 1.25rem;
+      line-height: 1.4;
+      text-wrap: balance;
+      animation: aparecer 0.8s ease both;
+    }
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn,
+      .mensaje {
+        transition: none;
+        animation: none;
+      }
+
+      .btn:hover {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="wrap">
+    <h1>Para mi Lari, te adoro.</h1>
+
+    <div class="stage" id="frame">
+
+      <svg class="layer" viewBox="0 0 520 640" aria-hidden="true">
+        <defs>
+          <linearGradient id="gBody" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" style="stop-color:var(--box-dark)" />
+            <stop offset="0.45" style="stop-color:var(--box)" />
+            <stop offset="1" style="stop-color:var(--box-dark)" />
+          </linearGradient>
+
+          <linearGradient id="gLid" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" style="stop-color:var(--box)" />
+            <stop offset="0.45" style="stop-color:var(--box-light)" />
+            <stop offset="1" style="stop-color:var(--box)" />
+          </linearGradient>
+
+          <linearGradient id="gRib" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" style="stop-color:var(--ribbon-dark)" />
+            <stop offset="0.5" style="stop-color:var(--ribbon)" />
+            <stop offset="1" style="stop-color:var(--ribbon-dark)" />
+          </linearGradient>
+
+          <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+            <circle cx="6" cy="6" r="2.2" fill="#fff" fill-opacity="0.16" />
+            <circle cx="19" cy="19" r="2.2" fill="#fff" fill-opacity="0.16" />
+          </pattern>
+
+          <clipPath id="cBody">
+            <rect x="135" y="490" width="250" height="138" rx="12" />
+          </clipPath>
+
+          <g id="loop">
+            <path d="M258 446 C 232 384, 158 384, 164 424 C 168 452, 228 458, 258 446 Z" style="fill:var(--ribbon)" />
+            <path d="M250 442 C 228 404, 182 402, 184 424 C 187 440, 226 446, 250 442 Z" style="fill:var(--ribbon-dark)"
+              fill-opacity="0.55" />
+            <path d="M250 452 L212 488 L234 491 L264 458 Z" style="fill:var(--ribbon-dark)" />
+          </g>
+        </defs>
+
+        <ellipse cx="260" cy="630" rx="175" ry="8" fill="#000" fill-opacity="0.35" />
+
+        <g id="boxAll">
+          <rect x="135" y="490" width="250" height="138" rx="12" fill="url(#gBody)" />
+          <rect x="135" y="490" width="250" height="138" fill="url(#dots)" clip-path="url(#cBody)" />
+
+          <ellipse cx="260" cy="490" rx="125" ry="16" style="fill:var(--inside)" />
+          <ellipse cx="260" cy="490" rx="125" ry="16" fill="none" style="stroke:var(--box-light)" stroke-width="3" />
+
+          <rect x="232" y="505" width="56" height="123" fill="url(#gRib)" clip-path="url(#cBody)" />
+
+          <g id="lid">
+            <rect x="105" y="450" width="310" height="42" rx="10" fill="url(#gLid)" />
+            <rect x="105" y="450" width="310" height="9" rx="4.5" fill="#fff" fill-opacity="0.16" />
+            <rect x="232" y="450" width="56" height="42" fill="url(#gRib)" />
+            <use href="#loop" />
+            <use href="#loop" transform="translate(520 0) scale(-1 1)" />
+            <rect x="240" y="430" width="40" height="30" rx="10" style="fill:var(--ribbon)" />
+            <rect x="246" y="434" width="28" height="7" rx="3.5" fill="#fff" fill-opacity="0.3" />
+          </g>
+        </g>
+      </svg>
+
+      <canvas id="c" role="img" aria-label="Un paquete de regalo con moño"></canvas>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="go" type="button">Abrir paquete</button>
+    </div>
+
+    <p class="mensaje" id="mensaje" hidden>Tu mensaje acá</p>
+
+  </main>
+
+  <script>
+    var TEXTO_BOTON_ABRIR = 'Abrir paquete';
+    var TEXTO_BOTON_ABRIENDO = 'Abriendo…';
+    var TEXTO_BOTON_CERRAR = 'Volver a envolver';
+    var ABRIR_AL_ENTRAR = false;
+    var VELOCIDAD_GIRO = 0.8;
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var COLS = 52, ROWS = 32, CX = 26, OY = 24;
+      var PITCH = 0.32, H = 28;
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      var root = getComputedStyle(document.documentElement);
+      function tok(n) { return root.getPropertyValue('--' + n).trim(); }
+
+      var PAL = [tok('petal'), tok('petal-in'), tok('core'), tok('leaf'), tok('spark')];
+      var RAMPS = [".:-=+*#%@", ".:-=+*#%@", "oO0@8", ".,:;+=xX#"];
+
+      var pts = [];
+      function add(x, y, z, nx, ny, nz, m) { pts.push({ x: x, y: y, z: z, nx: nx, ny: ny, nz: nz, m: m }); }
+      function stemX(y) { return 3 * Math.sin(Math.PI * y / H); }
+
+      function surface(fn, nu, nv, mat, tipMat) {
+        var e = 0.01;
+        for (var i = 0; i < nu; i++) {
+          var u = (i + 0.5) / nu;
+          for (var j = 0; j < nv; j++) {
+            var v = -1 + 2 * (j + 0.5) / nv;
+            var p = fn(u, v), a = fn(u + e, v), b = fn(u - e, v), c = fn(u, v + e), d = fn(u, v - e);
+            var ux = a[0] - b[0], uy = a[1] - b[1], uz = a[2] - b[2];
+            var vx = c[0] - d[0], vy = c[1] - d[1], vz = c[2] - d[2];
+            var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+            var l = Math.hypot(nx, ny, nz);
+            if (l < 1e-6) { nx = 0; ny = 1; nz = 0; } else { nx /= l; ny /= l; nz /= l; }
+            add(p[0], p[1], p[2], nx, ny, nz, (tipMat != null && u > 0.84) ? tipMat : mat);
+          }
+        }
+      }
+
+      function petalLayer(count, off, r0, R, W, lift, y0, mat, tip) {
+        for (var k = 0; k < count; k++) {
+          var a = off + k * 2 * Math.PI / count, ca = Math.cos(a), sa = Math.sin(a);
+          surface(function (u, v) {
+            var r = r0 + u * R;
+            var w = W * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.75)), 0.6);
+            var lat = v * w;
+            var y = y0 + lift * u * u + 0.9 * v * v * (w / W);
+            return [r * ca - lat * sa, y, r * sa + lat * ca];
+          }, 24, 14, mat, tip);
+        }
+      }
+
+      function leaf(y0, a, L, W) {
+        var ca = Math.cos(a), sa = Math.sin(a), bx = stemX(y0);
+        surface(function (u, v) {
+          var r = u * L;
+          var w = W * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.8)), 0.8);
+          var lat = v * w;
+          var y = y0 + 5 * Math.sin(u * Math.PI * 0.62) - 2 * u * u * u + 0.25 * Math.abs(v) * w;
+          return [bx + r * ca - lat * sa, y, r * sa + lat * ca];
+        }, 18, 10, 3, null);
+      }
+
+      (function build() {
+        var y, k, i;
+        for (y = 0; y <= H; y += 0.5) {
+          var sx = stemX(y);
+          for (k = 0; k < 3; k++) {
+            var an = k * 2.094 + y * 0.3, nxr = Math.cos(an), nzr = Math.sin(an);
+            add(sx + 0.7 * nxr, y, 0.7 * nzr, nxr, 0, nzr, 3);
+          }
+        }
+        leaf(7, 0.5, 11, 3.2);
+        leaf(14, 0.5 + Math.PI * 0.92, 11, 3.2);
+        petalLayer(9, 0, 3.5, 15, 5.2, 7, H, 0, 1);
+        petalLayer(7, Math.PI / 7, 2.5, 10.5, 4.4, 11, H + 0.8, 1, null);
+        for (i = 0; i < 260; i++) {
+          var r = 0.31 * Math.sqrt(i), g = i * 2.39996;
+          var x = r * Math.cos(g), z = r * Math.sin(g);
+          var nx = x * 0.08, nz = z * 0.08, l = Math.hypot(nx, 1, nz);
+          add(x, H + 1.6 - 0.04 * r * r, z, nx / l, 1 / l, nz / l, 2);
+        }
+      })();
+
+      var N = COLS * ROWS;
+      var chs = new Array(N), mt = new Int8Array(N), al = new Float32Array(N), zb = new Float32Array(N);
+
+      function clearBuf() { for (var i = 0; i < N; i++) { chs[i] = null; zb[i] = -1e9; } }
+
+      function put(x, y, c, m, a, z) {
+        if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return;
+        var i = y * COLS + x;
+        if (z >= zb[i]) { zb[i] = z; chs[i] = c; mt[i] = m; al[i] = a; }
+      }
+
+      var LX = -0.35, LY = 0.75, LZ = 0.55;
+      (function () { var l = Math.hypot(LX, LY, LZ); LX /= l; LY /= l; LZ /= l; })();
+
+      function drawFlower(ang, grow) {
+        var ca = Math.cos(ang), sa = Math.sin(ang), cp = Math.cos(PITCH), sp = Math.sin(PITCH);
+        for (var i = 0; i < pts.length; i++) {
+          var p = pts[i];
+          var x = p.x * grow, y = p.y * grow, z = p.z * grow;
+          var x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
+          var y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+          var sx = Math.round(CX + x1), sy = Math.round(OY - y2 * 0.5);
+          var nx1 = p.nx * ca + p.nz * sa, nz1 = -p.nx * sa + p.nz * ca;
+          var ny2 = p.ny * cp - nz1 * sp, nz2 = p.ny * sp + nz1 * cp;
+          var lum = Math.abs(nx1 * LX + ny2 * LY + nz2 * LZ);
+          var ramp = RAMPS[p.m];
+          var l = Math.min(1, 0.12 + 0.95 * lum);
+          var idx = Math.min(ramp.length - 1, Math.floor(l * ramp.length));
+          var depth = Math.max(0, Math.min(1, (z2 + 25) / 50));
+          put(sx, sy, ramp.charAt(idx), p.m, 0.55 + 0.45 * depth, z2);
+        }
+      }
+
+      var parts = [];
+      var SPARK = "+*.'`x";
+
+      function burst() {
+        for (var i = 0; i < 90; i++) {
+          var a = Math.random() * Math.PI * 2, sp = 6 + Math.random() * 16;
+          parts.push({
+            x: CX, y: OY - 1, vx: Math.cos(a) * sp, vy: -Math.abs(Math.sin(a)) * sp * 0.8 - 5,
+            g: 16, life: 1.1 + Math.random() * 1.2, age: 0, twinkle: false,
+            c: SPARK.charAt(Math.floor(Math.random() * SPARK.length))
+          });
+        }
+      }
+
+      function sparkle(open) {
+        var x = open ? CX + (Math.random() * 40 - 20) : CX + (Math.random() * 34 - 17);
+        var y = open ? 2 + Math.random() * 20 : 15 + Math.random() * 14;
+        parts.push({
+          x: x, y: y, vx: 0, vy: 0, g: 0, life: 0.7 + Math.random() * 0.9, age: 0, twinkle: true,
+          c: "+*.".charAt(Math.floor(Math.random() * 3))
+        });
+      }
+
+      var state = 'closed', tOpen = 0, burstDone = false, angle = 0.6, dragging = false, lastX = 0;
+      var clock = 0, sparkAcc = 0;
+
+      function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+      function easeOutBack(x) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+      function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+
+      var cv = document.getElementById('c'), ctx = cv.getContext('2d');
+      var frame = document.getElementById('frame'), btn = document.getElementById('go'), msg = document.getElementById('mensaje');
+      var boxAll = document.getElementById('boxAll'), lid = document.getElementById('lid');
+      var cw = 10, chh = 20, fs = 16;
+
+      function resize() {
+        var w = Math.max(240, frame.clientWidth || 320);
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = w / COLS; chh = cw * 2; fs = cw * 1.6;
+        cv.style.width = w + 'px';
+        cv.style.height = (chh * ROWS) + 'px';
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(chh * ROWS * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function setUI() {
+        if (state === 'closed') {
+          btn.textContent = TEXTO_BOTON_ABRIR; btn.disabled = false;
+          if (msg) msg.hidden = true;
+          cv.setAttribute('aria-label', 'Un paquete de regalo con moño');
+        } else if (state === 'opening') {
+          btn.textContent = TEXTO_BOTON_ABRIENDO; btn.disabled = true;
+        } else {
+          btn.textContent = TEXTO_BOTON_CERRAR; btn.disabled = false;
+          if (msg) msg.hidden = false;
+          cv.setAttribute('aria-label', 'Una flor hecha de caracteres ASCII que gira en 3D');
+        }
+      }
+
+      function open() { if (state !== 'closed') return; state = 'opening'; tOpen = 0; burstDone = false; setUI(); }
+      function reset() { state = 'closed'; tOpen = 0; burstDone = false; angle = 0.6; parts = []; setUI(); }
+
+      btn.addEventListener('click', function () { if (state === 'closed') open(); else if (state === 'open') reset(); });
+
+      cv.addEventListener('pointerdown', function (e) {
+        if (state === 'closed') { open(); return; }
+        if (state !== 'open') return;
+        dragging = true; lastX = e.clientX;
+        try { cv.setPointerCapture(e.pointerId); } catch (err) { }
+      });
+
+      cv.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        angle += (e.clientX - lastX) * 0.012; lastX = e.clientX;
+      });
+
+      function endDrag() { dragging = false; }
+      cv.addEventListener('pointerup', endDrag);
+      cv.addEventListener('pointercancel', endDrag);
+      window.addEventListener('resize', resize);
+
+      var last = performance.now();
+
+      function frameLoop(ts) {
+        var dt = Math.min(0.05, (ts - last) / 1000); last = ts; clock += dt;
+
+        if (state === 'opening') {
+          tOpen += dt;
+          if (!burstDone && tOpen > 0.55 && !reduce) { burst(); burstDone = true; }
+          if (tOpen >= 2.8) { tOpen = 2.8; state = 'open'; setUI(); }
+        }
+
+        var gc = state === 'closed' ? 0 : clamp01((tOpen - 0.9) / 1.7);
+        var grow = gc > 0 ? easeOutBack(gc) : 0;
+
+        if (grow > 0 && !dragging && !reduce) angle += (VELOCIDAD_GIRO + (1 - gc) * 3.5) * dt;
+
+        sparkAcc += dt * (state === 'closed' ? 3 : 6) * (reduce ? 0.3 : 1);
+        while (sparkAcc >= 1) { sparkAcc -= 1; sparkle(state !== 'closed'); }
+
+        for (var i = parts.length - 1; i >= 0; i--) {
+          var p = parts[i];
+          p.age += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.age >= p.life) parts.splice(i, 1);
+        }
+
+        var shake = 0;
+        if (!reduce) {
+          if (state === 'opening' && tOpen < 0.9) shake = Math.sin(tOpen * 60) * 7 * Math.min(1, tOpen / 0.4);
+          else if (state === 'closed') { var ph = clock % 3.6; if (ph < 0.35) shake = Math.sin(ph * 60) * 4; }
+        }
+
+        var lt = clamp01((tOpen - 0.5) / 1.0), e = easeOutCubic(lt);
+        var lidA = 1 - clamp01((lt - 0.55) / 0.45);
+
+        boxAll.setAttribute('transform', 'translate(' + shake.toFixed(1) + ' 0)');
+        lid.setAttribute('transform', 'translate(' + (e * 140).toFixed(1) + ' ' + (-e * 330).toFixed(1) + ') rotate(' + (e * 28).toFixed(1) + ' 260 470)');
+        lid.setAttribute('opacity', lidA.toFixed(2));
+
+        clearBuf();
+        if (grow > 0.01) drawFlower(angle, grow);
+
+        for (var k = 0; k < parts.length; k++) {
+          var q = parts[k], f = q.age / q.life;
+          put(Math.round(q.x), Math.round(q.y), q.c, 4, q.twinkle ? Math.sin(Math.PI * f) : 1 - f, 1e5);
+        }
+
+        ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
+        ctx.font = '700 ' + fs + 'px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+        for (var n = 0; n < N; n++) {
+          if (!chs[n]) continue;
+          ctx.globalAlpha = al[n];
+          ctx.fillStyle = PAL[mt[n]];
+          ctx.fillText(chs[n], (n % COLS) * cw, (Math.floor(n / COLS) + 0.5) * chh);
+        }
+
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(frameLoop);
+      }
+
+      resize();
+      setUI();
+      requestAnimationFrame(frameLoop);
+      if (ABRIR_AL_ENTRAR) setTimeout(open, 700);
+    })();
+  </script>
+</body>
+
+</html>
